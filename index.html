@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Staff Leave &amp; OOD Register</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7a1010">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script src="jspdf.umd.min.js"></script>
+<style>
+@font-face{font-family:"Noto Sans Kannada";font-weight:400;font-display:swap;src:url(noto-sans-kannada-kannada-400-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+1CD0-1CF9,U+25CC}
+@font-face{font-family:"Noto Sans Kannada";font-weight:400;font-display:swap;src:url(noto-sans-kannada-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20B9}
+@font-face{font-family:"Noto Sans Kannada";font-weight:600;font-display:swap;src:url(noto-sans-kannada-kannada-600-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+1CD0-1CF9,U+25CC}
+@font-face{font-family:"Noto Sans Kannada";font-weight:600;font-display:swap;src:url(noto-sans-kannada-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20B9}
+@font-face{font-family:"Noto Sans Kannada";font-weight:700;font-display:swap;src:url(noto-sans-kannada-kannada-700-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+1CD0-1CF9,U+25CC}
+@font-face{font-family:"Noto Sans Kannada";font-weight:700;font-display:swap;src:url(noto-sans-kannada-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20B9}
+
+:root{--bg:#faf6f0;--sf:#fff;--ink:#241c16;--mu:#7b6e60;--ln:#e6dccb;--ac:#7a1010;--ai:#fff;--ch:#f1e6d2;--ok:#2f7d3b;--su:#fbdcdc;--sa:#fdeccf;--ho:#dbe8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1814;--sf:#2a231d;--ink:#f3ead9;--mu:#b5a78f;--ln:#44392d;--ac:#e8806a;--ai:#1d1814;--ch:#3b3126;--ok:#6fc27b;--su:#5a2a2a;--sa:#55431f;--ho:#243a5c}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Kannada",system-ui,sans-serif;line-height:1.45;-webkit-tap-highlight-color:transparent}
+#app{display:flex;flex-direction:column;height:100%;max-width:720px;margin:0 auto}
+header{padding:12px 14px 6px;display:flex;align-items:center;gap:8px}
+h1{font-size:1.1rem;margin:0;flex:1;font-weight:700;color:var(--ac)}
+main{flex:1;overflow-y:auto;padding:0 14px 16px}
+h2{font-size:.95rem;margin:14px 0 6px;color:var(--mu);font-weight:600}
+.inp{width:100%;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:.95rem}
+.fl{display:block;margin:12px 0 4px;font-weight:600;font-size:.86rem}
+.chk{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:.9rem}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.row .inp{flex:1;min-width:110px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.chip{flex:none;border:0;background:var(--ch);color:var(--ink);padding:7px 13px;border-radius:999px;font:inherit;font-size:.84rem}
+.chip.on{background:var(--ac);color:var(--ai)}
+.btn{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;font-size:.9rem;background:var(--ch);color:var(--ink)}
+.btn.p{background:var(--ac);color:var(--ai)}.btn.g{background:var(--ok);color:#fff}
+.sm{padding:6px 12px;font-size:.82rem}
+.actions{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}.actions .btn{flex:1;min-width:100px}
+.card{display:block;width:100%;text-align:left;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px;font:inherit}
+.rowb b{font-weight:600}
+.sum{color:var(--mu);font-size:.82rem;margin:2px 0}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;margin-left:6px;background:var(--ch)}
+.tag.L{background:var(--sa)}.tag.O{background:var(--ho)}
+.scr{overflow-x:auto}table{border-collapse:collapse;font-size:.78rem;width:100%}th,td{border:1px solid var(--ln);padding:4px 6px;text-align:left;white-space:nowrap}th{background:var(--ch)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:6px 0}
+.cal div{text-align:center;font-size:.7rem;color:var(--mu)}
+.cal button{border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:8px;padding:8px 0;font:inherit;font-size:.9rem;position:relative}
+.cal .su{background:var(--su)}.cal .sa{background:var(--sa)}.cal .ho{background:var(--ho)}.cal .td{outline:2px solid var(--ac)}.cal .sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal i{position:absolute;right:4px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.leg span{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:6px;margin-right:6px}
+.empty{text-align:center;color:var(--mu);padding:32px 12px}
+nav{display:flex;border-top:1px solid var(--ln);background:var(--sf);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:12px 2px;font:inherit;font-weight:600;font-size:.82rem}
+nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.mod{background:var(--bg);color:var(--ink);width:100%;max-width:720px;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));max-height:92%;overflow-y:auto}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:60}
+.toast.show{opacity:1}
+</style></head>
+<body><div id="app"><header><h1>Staff Leave &amp; OOD Register</h1><button class="btn sm" id="inst">Install</button></header><main id="main"></main>
+<nav><button id="t1">Records</button><button id="t2">Calendar</button><button id="t3">Reports</button><button id="t4">Setup</button></nav></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0'),n2=v=>Math.round(v*100)/100;
+const dn=d=>new Date(d+'T00:00:00'),fi=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dmy=s=>s?s.split('-').reverse().join('/'):'';
+const today=fi(new Date()),cy=new Date().getFullYear(),uid=()=>Math.random().toString(36).slice(2,9);
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SEED={set:{college:'Government First Grade College, Chamarajanagar',sat24:false,v:2},sf:[],rf:[],
+staff:[['CHANDAN K','4024056'],['CHANDRASHEKARA A C','2294539'],['DEEPITHA G K','2244924'],['DR NEELAKANTASWAMY','1719876'],['DR SHALINI A','2462150'],['DR ASHWINI R S','1715362'],['DR CHINMAYA BHAT','2462127'],['DR MALLESHA G','2294763'],['DR NAGENDRA KUMAR P M','2393747'],['DR SHIVAPRASAD N G','2420005'],['DR SHIVARAJU C D','2794295'],['KUMARI M C','2422238'],['NARAYANA C N','2244239'],['PALLAVI DIWAKAR ILKAL','2774979'],['POORNIMA V K','1409013'],['ROHINI J','2244328'],['SHOBHA J','2466476']].map(([name,kgid])=>({id:uid(),name,kgid,x:{}})),
+lt:[{id:'cl',n:'Casual Leave',val:1,grp:'',lim:15},{id:'clf',n:'Casual Leave (First Half)',val:.5,grp:'cl',lim:''},{id:'cls',n:'Casual Leave (Second Half)',val:.5,grp:'cl',lim:''},{id:'ccl',n:'Compensatory Casual Leave (CCL)',val:1,grp:'',lim:''},{id:'rh',n:'Restricted Holiday (RH)',val:1,grp:'',lim:2},{id:'vac',n:'Vacation',val:1,grp:'',lim:''}],
+ot:['Meetings','Official Work','Training Programs','Official Visits','Inspection/Investigation','Exam Duty/ Evaluation Duty','Election Duty','Special Government Drives','Conference/Workshop','Inspection/Night Inspection','Sports Duty'].map((n,i)=>({id:'o'+i,n})),
+hol:[['2027-01-15','Makara Sankranti Festival / Uttarayana Punya Kala'],['2027-01-26','Republic Day'],['2027-03-06','Maha Shivaratri'],['2027-03-10','Khutub-E-Ramzan'],['2027-03-26','Good Friday'],['2027-04-07','Ugadi Festival'],['2027-04-14','Dr. B.R. Ambedkar Jayanthi'],['2027-05-01','May Day (Labour Day)'],['2027-05-17','Bakrid'],['2027-06-16','Last Day of Moharam'],['2027-09-04','Varasiddhi Vinayaka Vrata'],['2027-09-29','Mahalaya Amavasye'],['2027-10-02','Gandhi Jayanthi'],['2027-10-15','Valmiki Jayanthi'],['2027-10-28','Naraka Chaturdashi'],['2027-10-30','Deepavali'],['2027-11-01','Kannada Rajyostthava'],['2027-11-16','Kanakadasa Jayanthi']].map(([d,n])=>({d,n})),recs:[]};
+let DB=null,HM={};
+try{DB=JSON.parse(localStorage.getItem('lv-db-v1'))}catch(e){}
+const fresh=!DB||!DB.staff;if(fresh)DB=JSON.parse(JSON.stringify(SEED));
+if(!DB.set.v){DB.set.sat24=false;DB.set.v=2}
+const mk=()=>{HM={};DB.hol.forEach(h=>HM[h.d]=h.n)};
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),ms||1800)}
+const save=()=>{mk();try{localStorage.setItem('lv-db-v1',JSON.stringify(DB))}catch(e){toast('Could not save on this device')}};
+save();
+const dk=ds=>{if(HM[ds])return HM[ds];const d=dn(ds),w=d.getDay();if(w===0)return 'Sunday';if(w===6&&DB.set.sat24){const k=Math.ceil(d.getDate()/7);if(k===2||k===4)return (k===2?'2nd':'4th')+' Saturday'}return ''};
+function wd(a,b,incl){let c=0;if(!a||!b||a>b)return 0;for(let d=dn(a),e=dn(b);d<=e;d.setDate(d.getDate()+1))if(incl||!dk(fi(d)))c++;return c}
+const ST=id=>DB.staff.find(s=>s.id===id)||{name:'(deleted staff)',kgid:'',x:{}};
+const sl=s=>s.name+' ('+s.kgid+')';
+const tyOf=r=>(r.kind==='L'?DB.lt:DB.ot).find(t=>t.id===r.type);
+const tn=r=>(tyOf(r)||{n:'(deleted type)'}).n;
+const hasLim=t=>t.lim!==''&&t.lim!=null&&!isNaN(+t.lim);
+const gOf=r=>{const t=DB.lt.find(x=>x.id===r.type);return t?(t.grp||t.id):null};
+const det=r=>[r.reason].concat(Object.entries(r.x||{}).filter(e=>e[1]).map(e=>e[0]+': '+e[1])).filter(Boolean).join('; ');
+const ab=s=>{const m=s.match(/\(([^)]+)\)/);if(m&&m[1].length<=5)return m[1];const w=s.replace(/\(.*\)/,'').trim().split(/\s+/);return w.length>1?w.map(x=>x[0]).join('').toUpperCase():s};
+const years=()=>{const s=new Set([cy,cy+1]);DB.hol.forEach(h=>s.add(+h.d.slice(0,4)));DB.recs.forEach(r=>s.add(+r.from.slice(0,4)));return [...s].sort()};
+const stOpts=()=>DB.staff.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>[s.id,sl(s)]);
+const hy=y=>DB.hol.some(h=>+h.d.slice(0,4)===y);
+let S={tab:'recs',q:'',k:'',st:'',sec:'staff',rt:'ind',rs:'',asOn:'',cd:'',y:hy(cy)?cy:(hy(cy+1)?cy+1:cy)};
+S.cm={y:S.y,m:S.y===cy?new Date().getMonth():0};
+const defOn=y=>y===cy?today:y+'-12-31';
+function fld(f,v){const id='f_'+f.k;
+  if(f.t==='check')return '<label class="chk"><input type="checkbox" id="'+id+'"'+(v?' checked':'')+'> '+esc(f.l)+'</label>';
+  let h='<label class="fl" for="'+id+'">'+esc(f.l)+'</label>';
+  if(f.t==='select')h+='<select id="'+id+'" class="inp">'+f.o.map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
+  else if(f.t==='area')h+='<textarea id="'+id+'" class="inp" rows="2">'+esc(v)+'</textarea>';
+  else h+='<input id="'+id+'" class="inp" type="'+(f.t||'text')+'"'+(f.t==='number'?' step="any" inputmode="decimal"':'')+' value="'+esc(v)+'">';
+  return h}
+function form(title,fs,vals,onSave,onDel,onCh,delMsg){
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML='<div class="mod"><h2 style="margin-top:0;color:var(--ink)">'+esc(title)+'</h2>'+fs.map(f=>fld(f,vals[f.k])).join('')+'<div class="actions"><button class="btn p" id="ms">Save</button><button class="btn" id="mx">Cancel</button>'+(onDel?'<button class="btn" id="md">Delete</button>':'')+'</div></div>';
+  document.body.appendChild(ov);
+  const g=k=>{const e=ov.querySelector('#f_'+k);return e.type==='checkbox'?e.checked:e.value};
+  ov.querySelector('#mx').onclick=()=>ov.remove();
+  ov.querySelector('#ms').onclick=()=>{const o={};fs.forEach(f=>o[f.k]=g(f.k));if(onSave(o)!==false)ov.remove()};
+  if(onDel)ov.querySelector('#md').onclick=()=>{if(confirm(delMsg||'Delete this entry?')){onDel();ov.remove()}};
+  if(onCh)ov.addEventListener('change',e=>onCh(e.target.id.slice(2),ov,g));
+}
+function bindQ(re){const q=$('q');if(!q)return;q.oninput=()=>{S.q=q.value;const p=q.selectionStart;re();const e=$('q');e.focus();e.setSelectionRange(p,p)}}
+const srch=ph=>'<input class="inp" id="q" type="search" placeholder="'+ph+'" value="'+esc(S.q)+'">';
+const ysel=(all)=>'<select class="inp" id="ys" style="max-width:130px">'+(all?'<option value="all"'+(S.y==='all'?' selected':'')+'>All years</option>':'')+years().map(y=>'<option'+(y===S.y?' selected':'')+'>'+y+'</option>').join('')+'</select>';
+const optH=(arr,v)=>arr.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>').join('');
+function openRec(id,pre){
+  const base=id?DB.recs.find(x=>x.id===id):Object.assign({kind:'L',staff:'',type:'',from:today,to:today,incl:false,days:'',reason:'',x:{}},pre||{});
+  const r=Object.assign({},base),tO=k=>(k==='L'?DB.lt:DB.ot).map(t=>[t.id,t.n]);
+  if(!r.staff)r.staff=S.st||stOpts()[0][0];
+  if(!tyOf(r))r.type=tO(r.kind)[0][0];
+  const calc=(k,t,a,b,inc)=>n2(wd(a,b,inc)*(k==='L'?(DB.lt.find(x=>x.id===t)||{val:1}).val:1));
+  if(r.days==='')r.days=calc(r.kind,r.type,r.from,r.to,r.incl);
+  const fs=[{k:'kind',l:'Category',t:'select',o:[['L','Leave'],['O','OOD (On official duty)']]},{k:'staff',l:'Staff',t:'select',o:stOpts()},{k:'type',l:'Type',t:'select',o:tO(r.kind)},{k:'from',l:'From date',t:'date'},{k:'to',l:'To date',t:'date'},{k:'incl',l:'Count Sundays / holidays also',t:'check'},{k:'days',l:'Number of days (auto, editable)',t:'number'},{k:'reason',l:'Reason / purpose / place',t:'area'}].concat(DB.rf.map((l,i)=>({k:'x'+i,l})));
+  const v=Object.assign({},r);DB.rf.forEach((l,i)=>v['x'+i]=(r.x||{})[l]||'');
+  form(id?'Edit record':'New record',fs,v,o=>{
+    if(!o.from||!o.to||o.to<o.from){toast('Check the dates');return false}
+    const x={};DB.rf.forEach((l,i)=>{if(o['x'+i].trim())x[l]=o['x'+i].trim()});
+    const nr={id:id||uid(),kind:o.kind,staff:o.staff,type:o.type,from:o.from,to:o.to,incl:o.incl,days:+o.days||0,reason:o.reason.trim(),x};
+    if(id)DB.recs[DB.recs.findIndex(z=>z.id===id)]=nr;else DB.recs.push(nr);
+    save();render();toast('Saved')},
+    id?()=>{DB.recs=DB.recs.filter(z=>z.id!==id);save();render()}:null,
+    (k,ov,g)=>{
+      if(k==='kind')ov.querySelector('#f_type').innerHTML=optH(tO(g('kind')),'');
+      if(['kind','type','from','to','incl'].includes(k)){
+        if(k==='from'&&g('to')<g('from'))ov.querySelector('#f_to').value=g('from');
+        ov.querySelector('#f_days').value=calc(g('kind'),g('type'),g('from'),g('to'),g('incl'))}});
+}
+const rtxt=r=>(ST(r.staff).name+' '+ST(r.staff).kgid+' '+tn(r)+' '+(r.kind==='L'?'leave':'ood on official duty')+' '+r.from+' '+dmy(r.from)+' '+dmy(r.to)+' '+det(r)).toLowerCase();
+function recList(){
+  const q=S.q.trim().toLowerCase();
+  return DB.recs.filter(r=>(S.y==='all'||+r.from.slice(0,4)===S.y)&&(!S.k||r.kind===S.k)&&(!S.st||r.staff===S.st)&&(!q||rtxt(r).includes(q))).sort((a,b)=>b.from.localeCompare(a.from));
+}
+function recsTab(){
+  const m=$('main'),L=recList(),tot=L.reduce((a,r)=>a+r.days,0);
+  let h='<div class="row">'+ysel(true)+'<select class="inp" id="sf">'+optH([['','All staff']].concat(stOpts()),S.st)+'</select></div>';
+  h+='<div class="chips">'+[['','All'],['L','Leave'],['O','OOD']].map(c=>'<button class="chip'+(S.k===c[0]?' on':'')+'" data-k="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+srch('Search name, KGID, type, date, reason…');
+  h+='<div class="actions"><button class="btn p" id="add">+ Add leave / OOD</button></div><div class="sum">'+L.length+' record(s) · '+n2(tot)+' day(s)</div>';
+  h+=L.length?L.slice(0,300).map(r=>'<button class="card" data-e="'+r.id+'"><b>'+esc(ST(r.staff).name)+'</b><span class="tag '+r.kind+'">'+esc(tn(r))+'</span><div class="sum">'+dmy(r.from)+(r.to!==r.from?' to '+dmy(r.to):'')+' · '+n2(r.days)+' day(s)'+(r.kind==='O'?' · OOD':'')+'</div>'+(det(r)?'<div class="sum">'+esc(det(r))+'</div>':'')+'</button>').join(''):'<div class="empty">No records yet. Tap “Add leave / OOD”.</div>';
+  if(L.length)h+='<div class="actions"><button class="btn" id="rp">Share register PDF</button><button class="btn" id="rd">Download PDF</button></div>';
+  m.innerHTML=h;bindQ(recsTab);
+  $('ys').onchange=e=>{S.y=e.target.value==='all'?'all':+e.target.value;recsTab()};
+  $('sf').onchange=e=>{S.st=e.target.value;recsTab()};
+  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.k=b.dataset.k;recsTab()});
+  m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openRec(b.dataset.e));
+  $('add').onclick=()=>openRec(null);
+  if(L.length){const R=repReg(L);$('rp').onclick=()=>pdfOut(R,true,'register',false);$('rd').onclick=()=>pdfOut(R,true,'register',true)}
+}
+function calTab(){
+  const m=$('main'),{y,m:mo}=S.cm,pad=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate();
+  let h='<div class="row"><button class="btn sm" id="pv">‹</button><b style="flex:1;text-align:center">'+MN[mo]+' '+y+'</b><button class="btn sm" id="nx">›</button></div><div class="cal">'+['S','M','T','W','T','F','S'].map(d=>'<div>'+d+'</div>').join('')+'<span></span>'.repeat(pad);
+  for(let d=1;d<=dim;d++){const ds=y+'-'+p2(mo+1)+'-'+p2(d),k=dk(ds),c=k==='Sunday'?'su':/Saturday/.test(k)?'sa':k?'ho':'',has=DB.recs.some(r=>r.from<=ds&&r.to>=ds);
+    h+='<button class="'+c+(ds===today?' td':'')+(ds===S.cd?' sel':'')+'" data-d="'+ds+'">'+d+(has?'<i></i>':'')+'</button>'}
+  h+='</div><div class="leg"><span style="background:var(--su)">Sunday</span>'+(DB.set.sat24?'<span style="background:var(--sa)">2nd/4th Sat</span>':'')+'<span style="background:var(--ho)">Holiday</span></div>';
+  if(S.cd&&S.cd.slice(0,7)===y+'-'+p2(mo+1)){const ds=S.cd,k=dk(ds),rs=DB.recs.filter(r=>r.from<=ds&&r.to>=ds);
+    h+='<h2>'+dmy(ds)+(k?' · '+esc(k):'')+'</h2>'+(rs.length?rs.map(r=>'<button class="card" data-e="'+r.id+'"><b>'+esc(ST(r.staff).name)+'</b><span class="tag '+r.kind+'">'+esc(tn(r))+'</span></button>').join(''):'<div class="sum">No leave or OOD on this day.</div>')+'<div class="actions"><button class="btn p" id="ad">+ Add record on this day</button></div>'}
+  const hs=DB.hol.filter(x=>x.d.slice(0,7)===y+'-'+p2(mo+1)).sort((a,b)=>a.d.localeCompare(b.d));
+  if(hs.length)h+='<h2>Holidays this month</h2>'+hs.map(x=>'<div class="sum">'+dmy(x.d)+' · '+esc(x.n)+'</div>').join('');
+  m.innerHTML=h;
+  const mv=k=>{let a=mo+k,b=y;if(a<0){a=11;b--}if(a>11){a=0;b++}S.cm={y:b,m:a};S.cd='';calTab()};
+  $('pv').onclick=()=>mv(-1);$('nx').onclick=()=>mv(1);
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.cd=b.dataset.d;calTab()});
+  m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openRec(b.dataset.e));
+  if($('ad'))$('ad').onclick=()=>openRec(null,{from:S.cd,to:S.cd});
+}
+function acct(sid,y,a){
+  const rs=DB.recs.filter(r=>r.staff===sid&&+r.from.slice(0,4)===y&&r.from<=a);
+  const L=DB.lt.filter(t=>!t.grp).map(t=>{const used=rs.filter(r=>r.kind==='L'&&gOf(r)===t.id).reduce((s,r)=>s+r.days,0),lim=hasLim(t)?+t.lim:null;return{t,lim,used,bal:lim==null?null:lim-used}});
+  const O=DB.ot.map(t=>{const x=rs.filter(r=>r.kind==='O'&&r.type===t.id);return{t,c:x.length,d:x.reduce((s,r)=>s+r.days,0)}}).filter(o=>o.c);
+  const leaveDays=rs.filter(r=>r.kind==='L').reduce((s,r)=>s+r.days,0),oodDays=O.reduce((s,o)=>s+o.d,0),wdays=wd(y+'-01-01',a);
+  return{rs,L,O,leaveDays,oodDays,wdays,worked:wdays-leaveDays};
+}
+function repInd(sid,y,a){
+  const s=ST(sid),A=acct(sid,y,a);
+  return{title:'Staff Account Statement - '+y,info:[s.name+' (KGID '+s.kgid+')'].concat(Object.entries(s.x||{}).filter(e=>e[1]).map(e=>e[0]+': '+e[1]),['As on '+dmy(a)]),sections:[
+    {h:'Leave account',head:['Leave type','Entitled','Availed','Balance'],w:[.46,.18,.18,.18],rows:A.L.map(l=>[l.t.n,l.lim==null?'-':l.lim,n2(l.used),l.bal==null?'-':n2(l.bal)])},
+    {h:'OOD (On official duty)',head:['OOD type','Times','Days'],w:[.6,.2,.2],total:true,rows:A.O.map(o=>[o.t.n,o.c,n2(o.d)]).concat([['Total',A.O.reduce((q,o)=>q+o.c,0),n2(A.oodDays)]])},
+    {h:'Attendance summary',head:['Particulars','Days'],w:[.82,.18],rows:[['Working days (excluding Sundays and holidays) up to '+dmy(a),A.wdays],['Leave taken (all types)',n2(A.leaveDays)],['OOD days (on duty, counted as worked)',n2(A.oodDays)],['Days worked (working days minus leave)',n2(A.worked)]]},
+    {h:'Details of leave / OOD',head:['From','To','Type','Days','Details'],w:[.13,.13,.27,.08,.39],rows:A.rs.slice().sort((p,q)=>p.from.localeCompare(q.from)).map(r=>[dmy(r.from),dmy(r.to),(r.kind==='L'?'Leave: ':'OOD: ')+tn(r),n2(r.days),det(r)])}]};
+}
+function repCons(y,a){
+  const M=DB.lt.filter(t=>!t.grp),head=['Sl','Staff'];
+  M.forEach(t=>{head.push(ab(t.n)+' used');if(hasLim(t))head.push(ab(t.n)+' bal')});
+  head.push('OOD days','Leave days','Working days','Days worked');
+  const rows=DB.staff.slice().sort((p,q)=>p.name.localeCompare(q.name)).map((s,i)=>{const A=acct(s.id,y,a),r=[i+1,sl(s)];
+    A.L.forEach(l=>{r.push(n2(l.used));if(l.lim!=null)r.push(n2(l.bal))});r.push(n2(A.oodDays),n2(A.leaveDays),A.wdays,n2(A.worked));return r});
+  const rest=(1-.27)/(head.length-2);
+  return{title:'Consolidated Leave / OOD Account - '+y,info:['As on '+dmy(a),DB.staff.length+' staff'],sections:[{h:'Consolidated statement',head,w:[.04,.23].concat(head.slice(2).map(()=>rest)),rows}]};
+}
+function repReg(L){
+  return{title:'Leave / OOD Register',info:[(S.y==='all'?'All years':'Year '+S.y)+(S.st?' | '+ST(S.st).name:'')+(S.k?' | '+(S.k==='L'?'Leave':'OOD')+' only':''),L.length+' record(s)'],sections:[{h:'Records',head:['Sl','Staff','Type','From','To','Days','Details'],w:[.05,.22,.2,.1,.1,.06,.27],rows:L.slice().sort((p,q)=>p.from.localeCompare(q.from)).map((r,i)=>[i+1,ST(r.staff).name,(r.kind==='O'?'OOD: ':'')+tn(r),dmy(r.from),dmy(r.to),n2(r.days),det(r)])}]};
+}
+const prevH=R=>'<div class="sum"><b>'+esc(R.title)+'</b></div><div class="sum">'+esc(R.info.join('  |  '))+'</div>'+R.sections.map(s=>'<h2>'+esc(s.h)+'</h2><div class="scr"><table><thead><tr>'+s.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+s.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('');
+function repTab(){
+  const m=$('main');if(S.y==='all')S.y=hy(cy)?cy:cy;
+  const y=S.y,a=S.asOn||defOn(y);if(!S.rs||!DB.staff.some(s=>s.id===S.rs))S.rs=stOpts().length?stOpts()[0][0]:'';
+  let h='<div class="chips"><button class="chip'+(S.rt==='ind'?' on':'')+'" data-t="ind">Individual</button><button class="chip'+(S.rt==='con'?' on':'')+'" data-t="con">Consolidated</button></div><div class="row">'+ysel(false)+'<input class="inp" id="ao" type="date" value="'+a+'" style="max-width:160px"></div>';
+  if(S.rt==='ind')h+='<select class="inp" id="rs">'+optH(stOpts(),S.rs)+'</select>';
+  const ok=S.rt==='con'||S.rs,R=ok?(S.rt==='ind'?repInd(S.rs,y,a):repCons(y,a)):null;
+  h+=R?'<div class="actions"><button class="btn g" id="sp">Share PDF</button><button class="btn p" id="dp">Download A4 PDF</button></div>'+prevH(R):'<div class="empty">Add staff in Setup first.</div>';
+  m.innerHTML=h;
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.rt=b.dataset.t;repTab()});
+  $('ys').onchange=e=>{S.y=+e.target.value;S.asOn='';repTab()};$('ao').onchange=e=>{S.asOn=e.target.value;repTab()};
+  if($('rs'))$('rs').onchange=e=>{S.rs=e.target.value;repTab()};
+  if(R){const nm=S.rt==='ind'?ST(S.rs).name.replace(/\W+/g,'-'):'consolidated';$('sp').onclick=()=>pdfOut(R,S.rt==='con',nm+'-'+y,false);$('dp').onclick=()=>pdfOut(R,S.rt==='con',nm+'-'+y,true)}
+}
+async function makePdf(R,land){
+  const F='"Noto Sans Kannada",sans-serif';
+  try{await document.fonts.load('700 12px '+F,'A');await document.fonts.load('400 12px '+F,'A')}catch(e){}
+  const W=land?842:595,H=land?595:842,k=2.5,M=34,CW=W-2*M,cs=[];let x,y;
+  const fit=(t,w)=>{t=String(t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+  const np=()=>{const c=document.createElement('canvas');c.width=W*k;c.height=H*k;x=c.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);cs.push(c);y=M};
+  np();x.fillStyle='#7a1010';x.font='700 15px '+F;x.textAlign='center';x.fillText(DB.set.college,W/2,y+12);y+=30;
+  x.fillStyle='#241c16';x.font='600 13px '+F;x.fillText(R.title,W/2,y);y+=16;
+  x.font='400 10px '+F;x.fillStyle='#555';x.fillText(fit(R.info.join('   |   '),CW),W/2,y);y+=10;x.textAlign='left';
+  x.fillStyle='#7a1010';x.fillRect(M,y,CW,1.5);y+=20;
+  for(const s of R.sections){
+    const xs=[];let a=M;s.w.forEach(f=>{xs.push(a);a+=f*CW});
+    const hd=()=>{x.fillStyle='#f1e6d2';x.fillRect(M,y-12,CW,18);x.fillStyle='#241c16';x.font='700 10px '+F;s.head.forEach((t,i)=>x.fillText(fit(t,s.w[i]*CW-8),xs[i]+4,y));y+=18};
+    if(y+70>H-M-14)np();
+    x.fillStyle='#241c16';x.font='700 12px '+F;x.fillText(s.h,M,y);y+=16;hd();
+    s.rows.forEach((r,ri)=>{if(y+16>H-M-14){np();hd()}
+      x.font=(s.total&&ri===s.rows.length-1?'700':'400')+' 10px '+F;x.fillStyle='#241c16';
+      r.forEach((c,i)=>x.fillText(fit(c,s.w[i]*CW-8),xs[i]+4,y));
+      x.fillStyle='#e5dcc8';x.fillRect(M,y+5,CW,.6);y+=17});
+    y+=12}
+  const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',orientation:land?'landscape':'portrait'});
+  cs.forEach((c,i)=>{const t=c.getContext('2d');t.fillStyle='#777';t.font='400 9px '+F;t.textAlign='left';t.fillText('Generated on '+dmy(today)+'   Page '+(i+1)+' of '+cs.length,M,H-M+8);
+    if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H)});
+  return doc.output('blob');
+}
+async function shareFile(blob,name,type,dl){
+  try{const f=new File([blob],name,{type});
+    if(!dl&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved to Downloads')}
+  catch(e){if(!e||e.name!=='AbortError')toast('Could not share. Open the app in Chrome.',3000)}
+}
+async function pdfOut(R,land,name,dl){
+  if(!window.jspdf){toast('PDF tool did not load. Check internet once.',3000);return}
+  toast('Preparing PDF…',1200);
+  try{await shareFile(await makePdf(R,land),'leave-'+name+'.pdf','application/pdf',dl)}catch(e){toast('Could not make the PDF',3000)}
+}
+const byName=(a,b)=>a.name.localeCompare(b.name);
+function openEntity(sec,id){
+  if(sec==='staff'){const s=id?DB.staff.find(x=>x.id===id):{name:'',kgid:'',x:{}};
+    const fs=[{k:'name',l:'Name'},{k:'kgid',l:'KGID'}].concat(DB.sf.map((l,i)=>({k:'x'+i,l}))),v={name:s.name,kgid:s.kgid};DB.sf.forEach((l,i)=>v['x'+i]=(s.x||{})[l]||'');
+    form(id?'Edit staff':'Add staff',fs,v,o=>{if(!o.name.trim()){toast('Enter the name');return false}
+      const x={};DB.sf.forEach((l,i)=>{if(o['x'+i].trim())x[l]=o['x'+i].trim()});const r={id:id||uid(),name:o.name.trim().replace(/\s+/g,' '),kgid:o.kgid.trim(),x};
+      if(id)DB.staff[DB.staff.findIndex(z=>z.id===id)]=r;else DB.staff.push(r);save();render()},
+      id?()=>{DB.staff=DB.staff.filter(z=>z.id!==id);DB.recs=DB.recs.filter(r=>r.staff!==id);save();render()}:null,null,'Delete this staff member and all his/her leave and OOD records?')}
+  else if(sec==='lt'){const t=id?DB.lt.find(x=>x.id===id):{n:'',val:1,grp:'',lim:''};
+    form(id?'Edit leave type':'Add leave type',[{k:'n',l:'Leave type name'},{k:'val',l:'Days counted per day',t:'select',o:[['1','Full day (1)'],['0.5','Half day (0.5)']]},{k:'grp',l:'Counts against the limit of',t:'select',o:[['','(its own yearly limit)']].concat(DB.lt.filter(x=>!x.grp&&x.id!==id).map(x=>[x.id,x.n]))},{k:'lim',l:'Yearly limit in days (blank = no limit)',t:'number'}],{n:t.n,val:t.val,grp:t.grp,lim:t.lim},o=>{
+      if(!o.n.trim()){toast('Enter the name');return false}
+      const r={id:id||uid(),n:o.n.trim(),val:+o.val,grp:o.grp,lim:o.lim===''?'':+o.lim};if(id)DB.lt[DB.lt.findIndex(z=>z.id===id)]=r;else DB.lt.push(r);save();render()},
+      id?()=>{DB.lt=DB.lt.filter(z=>z.id!==id);save();render()}:null,null,'Delete this leave type? Existing records keep showing "(deleted type)".')}
+  else if(sec==='ot'){const t=id?DB.ot.find(x=>x.id===id):{n:''};
+    form(id?'Edit OOD type':'Add OOD type',[{k:'n',l:'OOD type name'}],{n:t.n},o=>{if(!o.n.trim()){toast('Enter the name');return false}
+      const r={id:id||uid(),n:o.n.trim()};if(id)DB.ot[DB.ot.findIndex(z=>z.id===id)]=r;else DB.ot.push(r);save();render()},
+      id?()=>{DB.ot=DB.ot.filter(z=>z.id!==id);save();render()}:null,null,'Delete this OOD type?')}
+  else if(sec==='hol'){const t=id?DB.hol.find(x=>x.d===id):{d:S.y+'-01-01',n:''};
+    form(id?'Edit holiday':'Add holiday',[{k:'d',l:'Date',t:'date'},{k:'n',l:'Holiday name'}],t,o=>{if(!o.d||!o.n.trim()){toast('Enter date and name');return false}
+      if(id)DB.hol=DB.hol.filter(z=>z.d!==id);DB.hol=DB.hol.filter(z=>z.d!==o.d).concat([{d:o.d,n:o.n.trim()}]);save();render()},
+      id?()=>{DB.hol=DB.hol.filter(z=>z.d!==id);save();render()}:null,null,'Delete this holiday?')}
+  else if(sec==='fld'){form('Add field',[{k:'l',l:'Field name (e.g. Designation, Mobile, Remarks)'},{k:'a',l:'Add to',t:'select',o:[['sf','Staff details'],['rf','Leave / OOD records']]}],{l:'',a:'sf'},o=>{
+      const l=o.l.trim();if(!l){toast('Enter the field name');return false}if(DB[o.a].includes(l)){toast('Already exists');return false}DB[o.a].push(l);save();render()})}
+}
+function setTab(){
+  const m=$('main'),q=S.q.trim().toLowerCase(),secs=[['staff','Staff'],['lt','Leave types'],['ot','OOD types'],['hol','Holidays'],['fld','Fields'],['more','Backup']];
+  const rb=(id,t,sub)=>'<button class="card rowb" data-id="'+esc(id)+'"><b>'+esc(t)+'</b>'+(sub?'<div class="sum">'+esc(sub)+'</div>':'')+'</button>';
+  const hit=t=>!q||t.toLowerCase().includes(q);
+  let h='<div class="chips">'+secs.map(s=>'<button class="chip'+(S.sec===s[0]?' on':'')+'" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>',list='',add='';
+  if(S.sec!=='more')h+=srch('Search…');
+  if(S.sec==='staff'){add='+ Add staff';list=DB.staff.slice().sort(byName).filter(s=>hit(s.name+' '+s.kgid+' '+Object.values(s.x||{}).join(' '))).map(s=>rb(s.id,s.name,'KGID '+s.kgid+Object.entries(s.x||{}).filter(e=>e[1]).map(e=>' · '+e[0]+': '+e[1]).join(''))).join('')}
+  if(S.sec==='lt'){add='+ Add leave type';list=DB.lt.filter(t=>hit(t.n)).map(t=>rb(t.id,t.n,(t.val===1?'Full day':'Half day')+' · '+(t.grp?'counts against '+((DB.lt.find(x=>x.id===t.grp)||{}).n||'?'):(hasLim(t)?t.lim+' days per year':'no yearly limit')))).join('')}
+  if(S.sec==='ot'){add='+ Add OOD type';list=DB.ot.filter(t=>hit(t.n)).map(t=>rb(t.id,t.n,'')).join('')}
+  if(S.sec==='hol'){add='+ Add holiday';const L=DB.hol.filter(x=>+x.d.slice(0,4)===S.y&&hit(x.n+' '+x.d+' '+dmy(x.d))).sort((a,b)=>a.d.localeCompare(b.d));
+    h+='<div class="row">'+ysel(false)+'</div><div class="sum">Sundays'+(DB.set.sat24?', 2nd and 4th Saturdays':'')+' are added automatically. '+L.length+' listed holiday(s).</div>';
+    list=L.map(x=>rb(x.d,dmy(x.d)+' · '+x.n,dn(x.d).toLocaleDateString('en-IN',{weekday:'long'}))).join('')}
+  if(S.sec==='fld'){add='+ Add field';list='<h2>Staff fields</h2>'+(DB.sf.filter(hit).map((l,i)=>rb('sf:'+DB.sf.indexOf(l),l,'tap to remove')).join('')||'<div class="sum">None</div>')+'<h2>Record fields</h2>'+(DB.rf.filter(hit).map(l=>rb('rf:'+DB.rf.indexOf(l),l,'tap to remove')).join('')||'<div class="sum">None</div>')}
+  if(S.sec==='more'){list='<div class="card"><b>College</b><div class="sum">'+esc(DB.set.college)+'</div><div class="sum">2nd and 4th Saturdays are holidays: '+(DB.set.sat24?'Yes':'No')+'</div><div class="actions"><button class="btn" id="se">Edit settings</button></div></div><div class="card"><b>Backup</b><div class="sum">Data is stored on this phone only. Share a backup file regularly, and restore it on a new phone.</div><div class="actions"><button class="btn g" id="bk">Share backup</button><button class="btn" id="rs">Restore backup</button></div><input type="file" id="fl" accept=".json,application/json" style="display:none"></div><div class="card"><b>Reset</b><div class="sum">Remove all your changes and go back to the original staff, leave types and holidays.</div><div class="actions"><button class="btn" id="rz">Reset everything</button></div></div>'}
+  if(add)h+='<div class="actions"><button class="btn p" id="ad">'+add+'</button></div>';
+  m.innerHTML=h+(list||(S.sec==='more'?'':'<div class="empty">Nothing found.</div>'));bindQ(setTab);
+  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sec=b.dataset.s;S.q='';setTab()});
+  if($('ys'))$('ys').onchange=e=>{S.y=+e.target.value;setTab()};
+  if($('ad'))$('ad').onclick=()=>openEntity(S.sec,null);
+  m.querySelectorAll('.rowb').forEach(b=>b.onclick=()=>{const id=b.dataset.id;
+    if(S.sec==='fld'){const[k,i]=id.split(':');if(confirm('Remove this field?')){DB[k].splice(+i,1);save();setTab()}}else openEntity(S.sec,id)});
+  if($('se'))$('se').onclick=()=>form('Settings',[{k:'c',l:'College name (shown on reports)'},{k:'s',l:'2nd and 4th Saturdays are holidays',t:'check'}],{c:DB.set.college,s:DB.set.sat24},o=>{DB.set.college=o.c.trim()||DB.set.college;DB.set.sat24=o.s;save();render()});
+  if($('bk'))$('bk').onclick=()=>shareFile(new Blob([JSON.stringify(DB)],{type:'application/json'}),'leave-register-backup-'+today+'.json','application/json',false);
+  if($('rs'))$('rs').onclick=()=>$('fl').click();
+  if($('fl'))$('fl').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.staff||!d.recs||!d.lt)throw 0;if(confirm('Replace all current data with this backup?')){DB=d;DB.sf=DB.sf||[];DB.rf=DB.rf||[];save();render();toast('Backup restored')}}catch(x){toast('This is not a valid backup file',3000)}};r.readAsText(f)};
+  if($('rz'))$('rz').onclick=()=>{if(confirm('Delete ALL records and changes and reset to the original data?')){DB=JSON.parse(JSON.stringify(SEED));save();render()}};
+}
+function render(){['recs','cal','rep','set'].forEach((t,i)=>$('t'+(i+1)).className=S.tab===t?'on':'');({recs:recsTab,cal:calTab,rep:repTab,set:setTab})[S.tab]()}
+['recs','cal','rep','set'].forEach((t,i)=>$('t'+(i+1)).onclick=()=>{S.tab=t;S.q='';$('main').scrollTop=0;render()});
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+addEventListener('appinstalled',()=>{$('inst').style.display='none'});
+if(matchMedia('(display-mode: standalone)').matches)$('inst').style.display='none';
+$('inst').onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;return}
+  const ua=navigator.userAgent;toast(location.protocol!=='https:'?'Open this from its hosted https:// link, not from a downloaded file':/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Telegram/i.test(ua)?'Open this link in Chrome itself, not inside another app':'In Chrome tap the ⋮ menu, then Install app or Add to Home screen. If missing, refresh once.',6000)};
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script></body></html>
